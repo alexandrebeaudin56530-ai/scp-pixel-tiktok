@@ -1,13 +1,13 @@
 {
  "number": "SCP-096",
- "rev": 5,
+ "rev": 6,
  "class": "Euclide",
  "nickname": "Le Timide",
  "author": "Dr Dan",
  "source": "https://scpwiki.com/scp-096",
  "voice": "fr-FR-RemyMultilingualNeural",
- "rate": "+0%",
- "pitch": "-3Hz",
+ "rate": "-2%",
+ "pitch": "-8Hz",
  "caption": "SCP-096 : ne regarde JAMAIS son visage 😶 Tu aurais survécu ? #scp #scpfoundation #scp096 #horreur #pixelart · SCP-096 par Dr Dan, scpwiki.com, CC BY-SA 3.0",
  "creature": {
   "height_m": 2.38,
@@ -27,22 +27,27 @@
  },
  "scenes": [
   {
-   "text": "Si un jour tu croises son visage, même sur une simple photo, alors pour toi, c'est déjà trop tard.",
-   "place": "cell",
-   "variant": "steel",
-   "tint": "night",
-   "hit": true,
+   "text": "Un seul regard sur son visage, même pendant une seconde, et il se mettra à te chercher.",
+   "place": "spot",
+   "header": "NE REGARDE PAS SON VISAGE",
+   "censor": true,
+   "ambient": 0.5,
+   "lights": "steady",
    "actors": [
     {
      "who": "scp",
-     "x": 96,
-     "action": "cry",
-     "facing": -1
+     "x": 67,
+     "action": "idle",
+     "facing": 1
     }
    ],
-   "blinks": [
-    0.8
-   ]
+   "hit": true
+  },
+  {
+   "type": "radar",
+   "number": "SCP-096",
+   "text": "Peu importe la distance, peu importe où tu te caches.",
+   "caption": "DISTANCE : SANS IMPORTANCE"
   },
   {
    "type": "title",
@@ -50,7 +55,8 @@
    "class": "Euclide",
    "nickname": "Le Timide",
    "text": "Voici SCP-096, un objet de classe Euclide que la Fondation surnomme le Timide.",
-   "say": "Voici S.C.P. zéro neuf six, un objet de classe Euclide que la Fondation surnomme le Timide."
+   "say": "Voici S.C.P. zéro neuf six, un objet de classe Euclide que la Fondation surnomme le Timide.",
+   "header": "FONDATION SCP — DOSSIER"
   },
   {
    "text": "C'est une créature humanoïde de deux mètres trente-huit, presque sans muscles, avec une peau entièrement blanche.",

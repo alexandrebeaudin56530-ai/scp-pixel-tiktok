@@ -180,8 +180,22 @@ def bg_lasers(ww, seed, opt):
     return im, []
 
 
+def bg_spot(ww, seed, opt):
+    """Salle noire éclairée par un projecteur au plafond (ouverture façon dossier)."""
+    im = Image.new("RGB", (ww, GH), (8, 8, 10)); d = ImageDraw.Draw(im)
+    for y in range(0, FLOOR):
+        d.line((0, y, ww, y), fill=mix((10, 10, 12), (26, 24, 26), y / FLOOR))
+    d.rectangle((0, FLOOR, ww, GH), fill=(14, 13, 15))
+    for y in range(FLOOR + 4, GH, 9): d.line((0, y, ww, y), fill=(18, 17, 19))
+    cx = ww // 2
+    d.polygon([(cx - 10, 40), (cx + 10, 40), (cx + 46, FLOOR + 6), (cx - 46, FLOOR + 6)], fill=(40, 36, 38))
+    d.ellipse((cx - 48, FLOOR - 4, cx + 48, FLOOR + 12), fill=(52, 48, 50))
+    d.rectangle((cx - 6, 34, cx + 6, 40), fill=(60, 60, 64))
+    return im, [(cx, 120, 95, 0.9, False)]
+
+
 PLACES = {"corridor": bg_corridor, "cell": bg_cell, "bedroom": bg_bedroom, "lab": bg_lab, "forest": bg_forest,
-          "void": bg_void, "cube": bg_cube, "lasers": bg_lasers}
+          "void": bg_void, "spot": bg_spot, "cube": bg_cube, "lasers": bg_lasers}
 
 
 # =================================================================== PERSONNAGES

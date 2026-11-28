@@ -341,8 +341,12 @@ def chunks_for(text, dur, words, start):
         p = p.strip()
         if not p: continue
         ws = p.split()
-        while len(" ".join(ws)) > 42:
-            cut = max(1, len(ws) // 2); pieces.append(" ".join(ws[:cut])); ws = ws[cut:]
+        SMALL = {"à", "a", "de", "d'", "le", "la", "les", "un", "une", "et", "en", "du", "des", "que", "qui", "se",
+                 "sa", "son", "ses", "ce", "il", "elle", "ne", "sur", "dans", "pour", "par", "au", "aux", "plus", "te", "tu"}
+        while len(" ".join(ws)) > 20 and len(ws) > 1:
+            cut = max(1, len(ws) // 2)
+            while cut < len(ws) - 1 and ws[cut - 1].lower().strip(",.") in SMALL: cut += 1
+            pieces.append(" ".join(ws[:cut])); ws = ws[cut:]
         pieces.append(" ".join(ws))
     total_chars = sum(len(p) for p in pieces) or 1
     norm = lambda w: re.sub(r"[^\w]", "", w.lower())
@@ -363,10 +367,32 @@ def chunks_for(text, dur, words, start):
     return out
 
 
-SUB_FONT = _font(SANS_BOLD, 62)
+CAPTION_FONT = os.path.join(ROOT, "fonts", "Anton.ttf")
+SUB_FONT = _font([CAPTION_FONT] + SANS_BOLD, 92)
+SUB_COLORS = [(235, 40, 40), (250, 214, 40)]
 
 
-def draw_sub(img, text):
+def draw_sub(img, text, idx=0):
+    """Gros sous-titre centré en bas ; le dernier mot est coloré (rouge ou jaune en alternance)."""
+    d = ImageDraw.Draw(img)
+    words = text.split()
+    lines, cur = [], []
+    for w in words:
+        if d.textlength(" ".join(cur + [w]), font=SUB_FONT) <= W - 120: cur.append(w)
+        else: lines.append(cur); cur = [w]
+    lines.append(cur)
+    y = 1320 - (len(lines) - 1) * 110
+    for li, ln in enumerate(lines):
+        x = (W - d.textlength(" ".join(ln), font=SUB_FONT)) / 2
+        for wi, w in enumerate(ln):
+            last = li == len(lines) - 1 and wi == len(ln) - 1
+            col = SUB_COLORS[idx % 2] if last and len(_norm(w)) >= 4 else (255, 255, 255)
+            d.text((x, y), w, font=SUB_FONT, fill=col, stroke_width=7, stroke_fill=(0, 0, 0))
+            x += d.textlength(w + " ", font=SUB_FONT)
+        y += 110
+
+
+def _old_draw_sub(img, text):
     d = ImageDraw.Draw(img)
     words, lines, cur = text.split(), [], ""
     for w in words:
@@ -415,6 +441,10 @@ def ease(x):
     x = min(max(x, 0), 1); return x * x * (3 - 2 * x)
 
 
+def mixc(a, b, k):
+    return tuple(int(a[i] * (1 - k) + b[i] * k) for i in range(3))
+
+
 # =================================================================== SCÈNES
 class Scene:
     def __init__(self, cfg, start, dur, ep, creature):
@@ -458,6 +488,25 @@ class Scene:
         """Renvoie (image du monde basse résolution RGB, décalage caméra en pixels écran, calque UI RGBA)."""
         c = self.c; p = min(max((t - self.start) / self.dur, 0), 0.999); lt = t - self.start
         ui = Image.new("RGBA", (GW, GH), (0, 0, 0, 0)); ud = ImageDraw.Draw(ui)
+        if self.kind == "radar":
+            im = Image.new("RGB", (GW, GH), (6, 10, 8)); d = ImageDraw.Draw(im)
+            cx, cy, R = GW // 2, 118, 52
+            g1, g2 = (30, 110, 60), (16, 60, 34)
+            d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=(8, 22, 14), outline=g1, width=2)
+            for rr in (R * 2 // 3, R // 3): d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), outline=g2)
+            d.line((cx - R, cy, cx + R, cy), fill=g2); d.line((cx, cy - R, cx, cy + R), fill=g2)
+            ang = lt * 2.4
+            for k in range(14):
+                a = ang - k * 0.05; col = mixc((40, 200, 100), (8, 22, 14), k / 14)
+                d.line((cx, cy, cx + math.cos(a) * R, cy + math.sin(a) * R), fill=col)
+            ba = math.radians(c.get("blip_angle", -125)); bd = R * (0.85 - 0.55 * ease(p))
+            bx, by = cx + math.cos(ba) * bd, cy + math.sin(ba) * bd
+            if int(lt * 4) % 2 == 0 or p > 0.6: d.ellipse((bx - 2, by - 2, bx + 2, by + 2), fill=(230, 50, 50))
+            ptext(d, (int(bx) + 3, int(by) - 5), c.get("number", ""), 5, (230, 60, 60), shadow=None, anchor="lm")
+            d.ellipse((cx - 1, cy - 1, cx + 1, cy + 1), fill=(230, 230, 230))
+            ptext(d, (cx, cy + 8), "TOI", 5, (230, 230, 230), shadow=None)
+            if lt > 0.6: ptext(d, (GW // 2, 182), c.get("caption", "DISTANCE : SANS IMPORTANCE"), 5, (235, 235, 235), shadow=None)
+            return im, 0, ui, []
         if self.kind == "title":
             im = radial_bg((96, 16, 14), (12, 4, 4), 0.15 * math.sin(lt * 4))
             d = ImageDraw.Draw(im)
@@ -468,7 +517,12 @@ class Scene:
                 d.rectangle((GW / 2 - tw / 2 - 4, 62, GW / 2 + tw / 2 + 3, 74), fill=(20, 8, 8), outline=(200, 50, 40))
                 d.text((GW / 2, 68), lab, font=f, fill=(235, 235, 235), anchor="mm")
             num = c["number"]; shown = num[:max(0, int((lt - 0.5) * 12))]
+            if c.get("glitch", True):
+                rg = random.Random(int(lt * 15)); j = 3 if (lt < 1.2 or rg.random() < 0.15) else 1
+                ptext(d, (GW // 2 - j, 146), shown, 14, (40, 120, 255), shadow=None)
+                ptext(d, (GW // 2 + j, 146 + (j > 1)), shown, 14, (255, 220, 40), shadow=None)
             ptext(d, (GW // 2, 146), shown, 14, (240, 70, 50), shadow=(40, 0, 0))
+            if c.get("header"): ptext(d, (GW // 2, 46), c["header"], 5, (210, 210, 210), shadow=None)
             if c.get("nickname") and lt > 1.2:
                 ptext(d, (GW // 2, 166), c["nickname"].upper(), 6, (200, 200, 200))
             return im, 0, ui, []
@@ -537,6 +591,15 @@ class Scene:
 
     def overlay_ui(self, d, lt, p, xs=None, cam=0):
         c = self.c
+        if c.get("header"):
+            shown = c["header"][:max(0, int(lt * 26))]
+            ptext(d, (GW // 2, 66), shown, 6, (225, 40, 40), shadow=None)
+        if c.get("censor") and xs:
+            a0 = (c.get("actors") or [{}])[0]; fc = a0.get("facing", 1)
+            lean = int(self.cr.H * .12) if self.cr.P.get("posture") == "hunched" else 0
+            hx = xs[0] - cam + fc * (lean + int(self.cr.head * .2)); top = E.FLOOR - self.cr.H - int(self.cr.head * .15)
+            s = max(6, int(self.cr.head * 0.9))
+            d.rectangle((hx - s // 2 - 1, top - 1, hx + s // 2 + 2, top + s + 1), fill=(0, 0, 0, 255))
         if c.get("tint") == "cctv":
             g = (120, 220, 150)
             for (ax, ay, dx, dy) in ((3, 64, 1, 1), (GW - 4, 64, -1, 1), (3, GH - 30, 1, -1), (GW - 4, GH - 30, -1, -1)):
@@ -728,8 +791,8 @@ def build(ep_path, outdir):
                 k = ease((tt - bt + 0.15) / 0.15) if tt < bt else (1 if tt < bt + 0.15 else 1 - ease((tt - bt - 0.15) / 0.2))
                 hh = int(H / 2 * k); a[:hh] = 0; a[H - hh:] = 0
         img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
-        for s0, s1, txt in subs:
-            if s0 <= tt < s1: draw_sub(img, txt); break
+        for k_, (s0, s1, txt) in enumerate(subs):
+            if s0 <= tt < s1: draw_sub(img, txt, k_); break
         pr.stdin.write(img.tobytes())
         if fi in marks: img.resize((360, 640)).save(os.path.join(outdir, f"apercu_{fi:05d}.jpg"), quality=82)
     pr.stdin.close(); assert pr.wait() == 0
