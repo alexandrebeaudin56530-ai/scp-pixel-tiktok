@@ -1,6 +1,6 @@
 {
  "number": "SCP-096",
- "rev": 8,
+ "rev": 9,
  "class": "Euclide",
  "nickname": "Le Timide",
  "author": "Dr Dan",
@@ -227,8 +227,8 @@
   },
   {
    "type": "outro",
-   "text": "Abonne-toi pour découvrir un nouveau SCP chaque soir à 19h30.",
-   "say": "Abonne-toi pour découvrir un nouveau S.C.P. chaque soir à dix-neuf heures trente."
+   "text": "Abonne-toi pour découvrir un nouveau SCP chaque soir à 20h.",
+   "say": "Abonne-toi pour découvrir un nouveau S.C.P. chaque soir à vingt heures."
   }
  ],
  "tts": "gemini_full"

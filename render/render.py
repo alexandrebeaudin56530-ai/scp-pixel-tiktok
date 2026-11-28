@@ -532,7 +532,7 @@ class Scene:
             scp_logo(d, GW // 2, 80, rot=lt * 0.6)
             ptext(d, (GW // 2, 130), "ABONNE-TOI", 10, (240, 70, 50), shadow=(40, 0, 0))
             ptext(d, (GW // 2, 148), "1 SCP CHAQUE SOIR", 6, (230, 230, 230))
-            ptext(d, (GW // 2, 160), "A 19H30", 8, (230, 230, 230))
+            ptext(d, (GW // 2, 160), "A 20H", 8, (230, 230, 230))
             return im, 0, ui, []
         if self.kind == "closeup":
             fn = E.PLACES.get(c.get("place", "void"), E.bg_void)
