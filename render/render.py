@@ -644,7 +644,10 @@ def build(ep_path, outdir):
                  "-ar", str(SR), "-ac", "1", nar0])
             from faster_whisper import WhisperModel
             wm = WhisperModel(ep.get("whisper_model", "small"), device="cpu", compute_type="int8")
-            segs, _ = wm.transcribe(nar0, language="fr", word_timestamps=True, vad_filter=False)
+            w16 = os.path.join(tmp, "nar16k.wav")
+            run(["ffmpeg", "-y", "-loglevel", "error", "-i", nar0, "-ar", "16000", "-ac", "1", w16])
+            audio16 = read_wav(w16).astype(np.float32)
+            segs, _ = wm.transcribe(audio16, language="fr", word_timestamps=True, vad_filter=False)
             wl = [[w.word.strip(), w.start, w.end] for s in segs for w in s.words if _norm(w.word)]
             print(f"{len(wl)} mots minutés")
         elif ep.get("tts") == "edge_full":
