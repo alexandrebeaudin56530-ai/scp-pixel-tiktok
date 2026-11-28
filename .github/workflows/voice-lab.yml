@@ -1,0 +1,14 @@
+name: Test des voix
+on:
+  push:
+    paths: ["tools/voice_lab.py"]
+permissions:
+  contents: write
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q edge-tts
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: python tools/voice_lab.py
