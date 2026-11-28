@@ -593,7 +593,8 @@ class Scene:
         c = self.c
         if c.get("header"):
             shown = c["header"][:max(0, int(lt * 26))]
-            ptext(d, (GW // 2, 66), shown, 6, (225, 40, 40), shadow=None)
+            hs = 6 if len(c["header"]) * 6 <= GW - 8 else 5
+            ptext(d, (GW // 2, 66), shown, hs, (225, 40, 40), shadow=None)
         if c.get("censor") and xs:
             a0 = (c.get("actors") or [{}])[0]; fc = a0.get("facing", 1)
             lean = int(self.cr.H * .12) if self.cr.P.get("posture") == "hunched" else 0
