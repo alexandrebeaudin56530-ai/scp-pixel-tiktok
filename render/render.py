@@ -96,6 +96,11 @@ VOICE_FX = ("highpass=f=70,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1:
             "acompressor=threshold=-20dB:ratio=2.5:attack=5:release=90,aecho=0.8:0.35:22|41:0.07|0.035")
 
 
+# voix chaude et proche : bas-médiums renforcés, aigus adoucis, compression douce, pas d'écho
+WARM_FX = ("highpass=f=65,equalizer=f=140:t=q:w=1.2:g=3,equalizer=f=320:t=q:w=1:g=1.5,"
+           "equalizer=f=6500:t=q:w=1:g=-2,acompressor=threshold=-21dB:ratio=2.5:attack=6:release=110")
+
+
 def speak(text, ep, wav, whisper=False):
     if DRY:
         d = max(1.5, len(text) / 15)
@@ -561,19 +566,38 @@ def build(ep_path, outdir):
     tmp = os.path.join(outdir, "tmp"); os.makedirs(tmp, exist_ok=True)
     creature = E.Creature(ep.get("creature", {}))
     timeline, subs, t, voice_parts = [], [], 0.6, []
-    if ep.get("narration_url"):
-        speed = ep.get("speed", 1.15)
-        raw = download(ep["narration_url"], os.path.join(tmp, "narration.mp3"))
+    if ep.get("narration_url") or ep.get("tts") == "edge_full":
+        speed = ep.get("speed", 1.15 if ep.get("narration_url") else 1.0)
         nar0 = os.path.join(tmp, "narration0.wav"); nar1 = os.path.join(tmp, "narration1.wav")
         nar = os.path.join(tmp, "narration.wav")
-        run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-ar", str(SR), "-ac", "1", nar0])
         wl = ep.get("words")
+        if ep.get("tts") == "edge_full":
+            # toute la narration d'un seul bloc : intonation continue, aucune coupure entre les scènes
+            full = " ".join(sc.get("say", sc.get("text", "")) for sc in ep["scenes"] if sc.get("text"))
+            mp3 = os.path.join(tmp, "narration.mp3")
+            for attempt in range(5):
+                try:
+                    wl = asyncio.run(_tts(full, ep.get("voice", "fr-FR-RemyMultilingualNeural"), ep.get("rate", "+0%"),
+                                          ep.get("pitch", "-3Hz"), mp3)); break
+                except Exception as e:
+                    print("TTS erreur, nouvel essai :", e); time.sleep(5 * (attempt + 1))
+            else:
+                raise RuntimeError("Edge TTS indisponible")
+            wl = [[w, a, b] for a, b, w in wl if _norm(w)]
+            if not wl: raise RuntimeError("pas de minutage des mots (mettre edge-tts à jour)")
+            run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-af", WARM_FX, "-ar", str(SR), "-ac", "1", nar0])
+        else:
+            raw = download(ep["narration_url"], os.path.join(tmp, "narration.mp3"))
+            run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-ar", str(SR), "-ac", "1", nar0])
         if not wl and ep.get("words_url"):
             wl = json.load(open(download(ep["words_url"], os.path.join(tmp, "words.json")), encoding="utf-8"))
             if isinstance(wl, dict): wl = wl.get("words", wl.get("transcripts", [{}])[0].get("words", []))
             wl = [[w["text"], w["start"], w["end"]] for w in wl
                   if w.get("type", "word") == "word" and not w["text"].startswith("[") and _norm(w["text"])]
-        words0 = fluidify(nar0, [(w[0], w[1], w[2]) for w in wl], nar1, tmp)
+        if ep.get("fluidify", bool(ep.get("narration_url"))):
+            words0 = fluidify(nar0, [(w[0], w[1], w[2]) for w in wl], nar1, tmp)
+        else:
+            words0 = [(w[0], w[1], w[2]) for w in wl]; nar1 = nar0
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", nar1, "-af",
              f"atempo={speed},highpass=f=60,acompressor=threshold=-22dB:ratio=2:attack=8:release=120",
              "-ar", str(SR), "-ac", "1", nar])

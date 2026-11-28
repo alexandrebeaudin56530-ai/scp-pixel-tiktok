@@ -1,14 +1,14 @@
 {
  "number": "SCP-096",
- "rev": 4,
+ "rev": 5,
  "class": "Euclide",
  "nickname": "Le Timide",
  "author": "Dr Dan",
  "source": "https://scpwiki.com/scp-096",
- "voice": "fr-FR-HenriNeural",
- "rate": "-4%",
- "pitch": "+0Hz",
- "caption": "SCP-096 : ne regarde JAMAIS son visage 😶 Tu aurais survécu ? #scp #scpfoundation #scp096 #horreur #pixelart · SCP-096 par Dr Dan, scpwiki.com, CC BY-SA 3.0 · Voix : ElevenLabs",
+ "voice": "fr-FR-RemyMultilingualNeural",
+ "rate": "+0%",
+ "pitch": "-3Hz",
+ "caption": "SCP-096 : ne regarde JAMAIS son visage 😶 Tu aurais survécu ? #scp #scpfoundation #scp096 #horreur #pixelart · SCP-096 par Dr Dan, scpwiki.com, CC BY-SA 3.0",
  "creature": {
   "height_m": 2.38,
   "scale": 1.25,
@@ -27,7 +27,7 @@
  },
  "scenes": [
   {
-   "text": "Si un jour tu croises son visage, même sur une simple photo, alors c'est déjà trop tard.",
+   "text": "Si un jour tu croises son visage, même sur une simple photo, alors pour toi, c'est déjà trop tard.",
    "place": "cell",
    "variant": "steel",
    "tint": "night",
@@ -53,7 +53,7 @@
    "say": "Voici S.C.P. zéro neuf six, un objet de classe Euclide que la Fondation surnomme le Timide."
   },
   {
-   "text": "C'est une créature humanoïde de deux mètres trente-huit, presque sans muscles, dont la peau est entièrement blanche.",
+   "text": "C'est une créature humanoïde de deux mètres trente-huit, presque sans muscles, avec une peau entièrement blanche.",
    "place": "corridor",
    "tint": "cctv",
    "big": "2,38 M",
@@ -83,7 +83,7 @@
    "size": 44
   },
   {
-   "text": "La plupart du temps, il reste simplement assis face au mur, à gémir doucement, sans jamais faire de mal à personne.",
+   "text": "La plupart du temps, il reste tranquillement assis face au mur, à gémir doucement, sans jamais faire de mal à personne.",
    "place": "cell",
    "variant": "steel",
    "tint": "cctv",
@@ -120,7 +120,7 @@
    ]
   },
   {
-   "text": "Une à deux minutes plus tard, il se lance à la poursuite de cette personne, à plus de trente-cinq kilomètres heure, peu importe où elle se trouve.",
+   "text": "Une à deux minutes plus tard, il se lance à la poursuite de cette personne à plus de trente-cinq kilomètres heure, peu importe où elle se trouve.",
    "place": "corridor",
    "world": 300,
    "alarm": true,
@@ -149,7 +149,7 @@
    ]
   },
   {
-   "text": "Rien n'a jamais réussi à l'arrêter, et de ses victimes, il ne reste jamais aucune trace.",
+   "text": "Rien n'a jamais réussi à l'arrêter, et de ses victimes, il ne reste jamais la moindre trace.",
    "place": "corridor",
    "tint": "night",
    "lights": "off",
@@ -161,7 +161,7 @@
    ]
   },
   {
-   "text": "C'est pour cela qu'il est enfermé dans une cellule d'acier hermétique de cinq mètres de côté, inspectée chaque semaine.",
+   "text": "C'est pour ça qu'il est enfermé dans une cellule d'acier hermétique de cinq mètres de côté, que l'on inspecte chaque semaine.",
    "place": "cube",
    "tint": "cctv",
    "label": "Cellule 5x5x5 m",
@@ -184,7 +184,7 @@
    "zoom": 1
   },
   {
-   "text": "Aucune caméra n'est autorisée à l'intérieur : seuls des capteurs de pression et des lasers confirment qu'il est toujours là.",
+   "text": "Aucune caméra n'a le droit d'entrer, alors seuls des capteurs de pression et des lasers permettent de vérifier qu'il est toujours là.",
    "place": "lasers",
    "lasers": true,
    "lights": "steady",
@@ -192,7 +192,7 @@
    "zoom": 1
   },
   {
-   "text": "Rassure-toi, un dessin comme celui-ci ne déclenche rien… normalement.",
+   "text": "Mais rassure-toi, un dessin comme celui-ci ne déclenche rien, en tout cas normalement.",
    "place": "corridor",
    "tint": "night",
    "lights": "off",
@@ -224,11 +224,8 @@
   {
    "type": "outro",
    "text": "Abonne-toi pour découvrir un nouveau SCP chaque soir à 19h30.",
-   "say": "Abonne-toi pour découvrir un nouveau S.C.P. chaque soir, à dix-neuf heures trente."
+   "say": "Abonne-toi pour découvrir un nouveau S.C.P. chaque soir à dix-neuf heures trente."
   }
  ],
- "speed": 1.15,
- "narration_url": "https://elevenlabsusercontent.com/database/workspace/2ba6e29c545a422f82e9820ae3e8712d/content_generation/Hwy4BXbIyFGkEW6kAiYE/WnASsKWkqdMLconLNEHj/content.mp3?Expires=1795892400&KeyName=assets-cdn-key-1&Signature=2BufsfAGmxM0ULfOH2W6EU0dCyg=",
- "words_url": "https://elevenlabsusercontent.com/database/workspace/2ba6e29c545a422f82e9820ae3e8712d/content_generation/bYJQq3zHl54mE5U0u4HF/2qi1pnUBKUuAbvuD6aVB/words.json?response-content-disposition=attachment%3B%20filename%3D%22transcript-2qi1pnUBKUuAbvuD6aVB-words.json%22&Expires=1795892400&KeyName=assets-cdn-key-1&Signature=QrhPCdFLAjGaMCPC8_Oupdy241Q=",
- "voice_name": "Martin Dupont Intime (ElevenLabs)"
+ "tts": "edge_full"
 }
