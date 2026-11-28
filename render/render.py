@@ -71,13 +71,14 @@ def speak(text, ep, wav, tmp):
     return duration_of(wav), words
 
 # ------------------------------------------------------------------ images (IA -> pixel art)
-STYLE = ("16-bit pixel art, retro video game scene, dark horror atmosphere, limited color palette, "
-         "clean pixel shapes, dramatic lighting, vertical composition, no text, no letters, no watermark")
+STYLE = ("retro 16-bit video game style, chunky pixels, limited 16 color palette, flat shading, "
+         "dark horror atmosphere, dramatic lighting, vertical composition, no text, no letters, no watermark, "
+         "the creature is a monster, not a woman, not a real person, no nudity, non-sexual")
 
 def fetch_image(prompt, seed, path):
     if DRY:
         return False
-    q = urllib.parse.quote(f"{prompt}, {STYLE}")
+    q = urllib.parse.quote(f"pixel art of {prompt}, {STYLE}")
     url = f"https://image.pollinations.ai/prompt/{q}?width=768&height=1344&seed={seed}&nologo=true&model=flux"
     for attempt in range(5):
         try:
@@ -93,8 +94,10 @@ def fetch_image(prompt, seed, path):
         time.sleep(20 * (attempt + 1))
     return False
 
-def pixelate(path, colors=28):
+def pixelate(path, colors=16):
+    from PIL import ImageEnhance
     im = Image.open(path).convert("RGB")
+    im = ImageEnhance.Contrast(im).enhance(1.25)
     # garde une marge pour les panoramiques : grille 150 x 262
     im = im.resize((150, 262), Image.BOX)
     im = im.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
@@ -319,9 +322,9 @@ class Scene:
                 d.rectangle((8, 8, 11, 11), fill=red)
         if c.get("big"):
             k = ease((t - self.start) / 0.35)
-            ptext(d, (GW // 2, int(44 + (1 - k) * 8)), c["big"], 13, (240, 70, 50), shadow=(30, 0, 0))
+            ptext(d, (GW // 2, int(80 + (1 - k) * 8)), c["big"], 13, (240, 70, 50), shadow=(30, 0, 0))
         if c.get("ruler"):
-            top, bot = 70, 200
+            top, bot = 92, 200
             hh = int((bot - top) * ease((t - self.start) / 0.8))
             d.line((118, bot - hh, 118, bot), fill=(230, 60, 50))
             d.line((114, bot, 122, bot), fill=(230, 60, 50))
