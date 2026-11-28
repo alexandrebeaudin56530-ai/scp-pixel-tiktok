@@ -30,13 +30,14 @@ jobs:
       - name: Outils
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
-          pip install -q edge-tts pillow numpy
+          pip install -q edge-tts pillow numpy faster-whisper
           mkdir -p fonts
           curl -fsSL -o fonts/Anton.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf || echo "police Anton indisponible"
           curl -fsSL -o fonts/PressStart2P.ttf https://github.com/google/fonts/raw/main/ofl/pressstart2p/PressStart2P-Regular.ttf || echo "police pixel indisponible, police de secours utilisée"
       - name: Rendu et publication
         env:
           GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EPISODE: ${{ github.event.inputs.episode }}
           FORCE: ${{ github.event.inputs.force }}
         run: python render/run_all.py

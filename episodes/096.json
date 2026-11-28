@@ -1,13 +1,11 @@
 {
  "number": "SCP-096",
- "rev": 6,
+ "rev": 7,
  "class": "Euclide",
  "nickname": "Le Timide",
  "author": "Dr Dan",
  "source": "https://scpwiki.com/scp-096",
- "voice": "fr-FR-RemyMultilingualNeural",
- "rate": "-2%",
- "pitch": "-8Hz",
+ "voice": "Charon",
  "caption": "SCP-096 : ne regarde JAMAIS son visage 😶 Tu aurais survécu ? #scp #scpfoundation #scp096 #horreur #pixelart · SCP-096 par Dr Dan, scpwiki.com, CC BY-SA 3.0",
  "creature": {
   "height_m": 2.38,
@@ -233,5 +231,5 @@
    "say": "Abonne-toi pour découvrir un nouveau S.C.P. chaque soir à dix-neuf heures trente."
   }
  ],
- "tts": "edge_full"
+ "tts": "gemini_full"
 }

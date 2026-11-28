@@ -277,7 +277,7 @@ def align_scenes(scenes, words):
 
 
 
-def fluidify(src_wav, words, out_wav, tmp):
+def fluidify(src_wav, words, out_wav, tmp, max_comma=0.2, max_sentence=0.42, scp_speed=1.45):
     """Raccourcit les silences trop longs et accélère le mot « SCP ». Renvoie les nouveaux temps des mots."""
     a = read_wav(src_wav); n = len(a)
     pieces = []          # (début, fin, vitesse) en secondes dans l'audio d'origine
@@ -285,11 +285,11 @@ def fluidify(src_wav, words, out_wav, tmp):
     for i, (txt, s, e) in enumerate(words):
         nxt = words[i + 1][1] if i + 1 < len(words) else n / SR
         fast = re.match(r"^s\.?c\.?p\.?$", _norm(txt) and txt.lower().strip(",.") or "")
-        if fast:
+        if fast and scp_speed != 1.0:
             if s > cur: pieces.append((cur, s, 1.0))
-            pieces.append((s, e, 1.45)); cur = e
+            pieces.append((s, e, scp_speed)); cur = e
         gap = nxt - e
-        maxgap = 0.42 if re.search(r"[.…:?!]$", txt) else 0.2
+        maxgap = max_sentence if re.search(r"[.…:?!]$", txt) else max_comma
         if gap > maxgap:
             keep1 = e + maxgap * 0.5; keep2 = nxt - maxgap * 0.5
             pieces.append((cur, keep1, 1.0)); cur = keep2
@@ -303,7 +303,7 @@ def fluidify(src_wav, words, out_wav, tmp):
             write_wav(pin, seg)
             run(["ffmpeg", "-y", "-loglevel", "error", "-i", pin, "-af", f"atempo={rate}", pout])
             seg = read_wav(pout)
-        f = min(int(0.006 * SR), len(seg) // 2)          # micro-fondus pour éviter les clics
+        f = min(int(0.025 * SR), len(seg) // 2)          # fondus doux pour éviter les clics
         if f > 0:
             seg = seg.copy(); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
         tmap.append((s, e, t_out, t_out + len(seg) / SR)); out.append(seg); t_out += len(seg) / SR
@@ -629,12 +629,25 @@ def build(ep_path, outdir):
     tmp = os.path.join(outdir, "tmp"); os.makedirs(tmp, exist_ok=True)
     creature = E.Creature(ep.get("creature", {}))
     timeline, subs, t, voice_parts = [], [], 0.6, []
-    if ep.get("narration_url") or ep.get("tts") == "edge_full":
+    if ep.get("narration_url") or ep.get("tts") in ("edge_full", "gemini_full"):
         speed = ep.get("speed", 1.15 if ep.get("narration_url") else 1.0)
         nar0 = os.path.join(tmp, "narration0.wav"); nar1 = os.path.join(tmp, "narration1.wav")
         nar = os.path.join(tmp, "narration.wav")
         wl = ep.get("words")
-        if ep.get("tts") == "edge_full":
+        if ep.get("tts") == "gemini_full":
+            # Gemini : toute la narration d'un seul bloc, puis minutage des mots par reconnaissance vocale
+            from gemini_tts import synth
+            full = " ".join(sc.get("say", sc.get("text", "")) for sc in ep["scenes"] if sc.get("text"))
+            gw = os.path.join(tmp, "gemini.wav")
+            synth(full, ep.get("voice", "Charon"), gw)
+            run(["ffmpeg", "-y", "-loglevel", "error", "-i", gw, "-af", ep.get("voice_fx", "highpass=f=60,acompressor=threshold=-22dB:ratio=2:attack=8:release=120"),
+                 "-ar", str(SR), "-ac", "1", nar0])
+            from faster_whisper import WhisperModel
+            wm = WhisperModel(ep.get("whisper_model", "small"), device="cpu", compute_type="int8")
+            segs, _ = wm.transcribe(nar0, language="fr", word_timestamps=True, vad_filter=False)
+            wl = [[w.word.strip(), w.start, w.end] for s in segs for w in s.words if _norm(w.word)]
+            print(f"{len(wl)} mots minutés")
+        elif ep.get("tts") == "edge_full":
             # toute la narration d'un seul bloc : intonation continue, aucune coupure entre les scènes
             full = " ".join(sc.get("say", sc.get("text", "")) for sc in ep["scenes"] if sc.get("text"))
             mp3 = os.path.join(tmp, "narration.mp3")
@@ -657,8 +670,10 @@ def build(ep_path, outdir):
             if isinstance(wl, dict): wl = wl.get("words", wl.get("transcripts", [{}])[0].get("words", []))
             wl = [[w["text"], w["start"], w["end"]] for w in wl
                   if w.get("type", "word") == "word" and not w["text"].startswith("[") and _norm(w["text"])]
-        if ep.get("fluidify", bool(ep.get("narration_url"))):
-            words0 = fluidify(nar0, [(w[0], w[1], w[2]) for w in wl], nar1, tmp)
+        if ep.get("fluidify", bool(ep.get("narration_url")) or ep.get("tts") == "gemini_full"):
+            pa = ep.get("pauses", [0.32, 0.55])
+            words0 = fluidify(nar0, [(w[0], w[1], w[2]) for w in wl], nar1, tmp, pa[0], pa[1],
+                              ep.get("scp_speed", 1.45 if ep.get("narration_url") else 1.0))
         else:
             words0 = [(w[0], w[1], w[2]) for w in wl]; nar1 = nar0
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", nar1, "-af",
