@@ -124,47 +124,52 @@ def speak(text, ep, wav, whisper=False):
 
 # =================================================================== MUSIQUE ET BRUITAGES
 def make_music(total, hits, seed=7):
+    """Musique originale : ambiance sombre et mystérieuse, nappes électroniques, notes graves discrètes,
+    tension progressive. Rien de joyeux, d'épique ni d'agressif."""
     n = int(total * SR); t = np.arange(n) / SR
     rng = np.random.default_rng(seed)
-    out = np.zeros(n)
-    breath = 0.6 + 0.4 * np.sin(2 * np.pi * t / 9.0)
-    out += 0.16 * np.sin(2 * np.pi * 41.2 * t) * breath                       # sous-basse
-    out += 0.08 * np.sin(2 * np.pi * 55 * t + 0.4 * np.sin(2 * np.pi * 0.1 * t))
-    pad = np.zeros(n)                                                         # nappe sombre (accord mineur désaccordé)
-    for f in (110, 130.8, 164.8, 220):
-        for det in (-0.6, 0, 0.7):
-            for h in (1, 2, 3):
-                pad += np.sin(2 * np.pi * (f + det) * h * t + rng.uniform(0, 6)) / (h * h)
-    pad *= 0.010 * (0.5 + 0.5 * np.sin(2 * np.pi * t / 14 - 1))
-    out += pad
-    for f1, f2, per in ((880, 932.3, 11), (1318.5, 1396.9, 17)):              # cordes aiguës dissonantes
-        env = np.clip(np.sin(2 * np.pi * t / per), 0, 1) ** 3
-        vib = 3 * np.sin(2 * np.pi * 5.5 * t)
-        out += 0.012 * env * (np.sin(2 * np.pi * (f1 * t + vib * t / 10)) + np.sin(2 * np.pi * f2 * t))
-    for k in np.arange(4, total - 3, 7.5):                                    # grincements métalliques
-        k += rng.uniform(-1.5, 1.5); s = int(k * SR); m = int(1.6 * SR)
+    prog = np.clip(t / total, 0, 1)                      # tension qui monte doucement
+    out = 0.10 * np.sin(2 * np.pi * 41.2 * t) * (0.7 + 0.3 * np.sin(2 * np.pi * t / 11))
+    chords = [(110, 130.8, 164.8), (87.3, 110, 130.8), (73.4, 87.3, 110), (82.4, 103.8, 123.5)]  # Am F Dm E
+    seglen = 8.0
+    for ci in range(int(total / seglen) + 2):
+        ch = chords[ci % len(chords)]
+        c0 = ci * seglen - 2; c1 = c0 + seglen + 4
+        w = np.clip(np.minimum((t - c0) / 2, (c1 - t) / 2), 0, 1)
+        idx = np.nonzero(w)[0]
+        if not len(idx): continue
+        tt = t[idx]; pad = np.zeros(len(idx))
+        for f in ch:
+            for det in (-0.5, 0.4):
+                for h in (1, 2, 3, 4):
+                    pad += np.sin(2 * np.pi * (f + det) * h * tt + rng.uniform(0, 6)) / (h * h)
+        out[idx] += 0.012 * pad * w[idx] * (0.6 + 0.6 * prog[idx]) * (0.8 + 0.2 * np.sin(2 * np.pi * tt / 5))
+    notes = [110, 82.4, 87.3, 130.8, 98, 73.4]           # notes graves discrètes, façon piano feutré
+    k = 2.0
+    while k < total - 2:
+        f = notes[rng.integers(len(notes))]; s = int(k * SR); m = min(int(3.5 * SR), n - s)
+        tt = np.arange(m) / SR
+        tone = np.sin(2 * np.pi * f * tt) + 0.35 * np.sin(2 * np.pi * 2 * f * tt) + 0.12 * np.sin(2 * np.pi * 3.01 * f * tt)
+        out[s:s + m] += 0.05 * tone * np.exp(-tt * 1.3) * np.clip(tt / 0.01, 0, 1)
+        k += rng.uniform(3.0, 5.5) * (1.1 - 0.4 * k / total)
+    shimmer = np.clip((prog - 0.45) / 0.3, 0, 1)         # voile aigu dans la deuxième moitié
+    out += 0.006 * shimmer * (np.sin(2 * np.pi * 1318.5 * t) + np.sin(2 * np.pi * 1396.9 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * t / 7))
+    for kk in np.arange(total * 0.5, total - 2, 1.2):    # pulsation grave très douce
+        s = int(kk * SR); m = int(0.25 * SR)
         if s + m >= n: continue
         tt = np.arange(m) / SR
-        car = np.sin(2 * np.pi * (700 - 250 * tt) * tt * (1 + 0.02 * np.sin(2 * np.pi * 37 * tt)))
-        out[s:s + m] += 0.025 * car * rng.uniform(0.4, 1, m) * np.sin(np.pi * tt / 1.6)
-    for k in np.arange(0.8, total, 1.05):                                     # coeur
-        for off, amp in ((0, .22), (.24, .14)):
-            s = int((k + off) * SR); m = int(.16 * SR)
-            if s + m >= n: continue
-            tt = np.arange(m) / SR
-            out[s:s + m] += amp * np.sin(2 * np.pi * (58 - 60 * tt) * tt) * np.exp(-tt * 24)
-    for h in hits:                                                            # montée + impact
-        s0 = int(max(0, h - 1.4) * SR); s1 = int(h * SR)
+        out[s:s + m] += 0.08 * prog[s] * np.sin(2 * np.pi * (52 - 30 * tt) * tt) * np.exp(-tt * 14)
+    for h in hits:                                        # montée douce + impact feutré
+        s0 = int(max(0, h - 1.6) * SR); s1 = int(h * SR)
         if s1 > s0:
             tt = np.arange(s1 - s0) / SR
-            out[s0:s1] += 0.05 * bandpass(rng.standard_normal(s1 - s0), 300, 5000) * (tt / tt[-1]) ** 2
-        m = int(1.6 * SR)
+            out[s0:s1] += 0.03 * bandpass(rng.standard_normal(s1 - s0), 300, 3500) * (tt / tt[-1]) ** 2
+        m = int(2.0 * SR)
         if s1 + m < n:
             tt = np.arange(m) / SR
-            out[s1:s1 + m] += 0.5 * np.sin(2 * np.pi * (48 - 14 * tt) * tt) * np.exp(-tt * 3)
-            out[s1:s1 + m] += 0.12 * rng.standard_normal(m) * np.exp(-tt * 14)
-    out *= np.clip((total - t) / 2.5, 0, 1) * np.clip(t / 1.2, 0, 1)
-    return reverb(out, 2.8, 0.35)
+            out[s1:s1 + m] += 0.25 * np.sin(2 * np.pi * (46 - 10 * tt) * tt) * np.exp(-tt * 2.4)
+    out *= np.clip((total - t) / 2.5, 0, 1) * np.clip(t / 1.5, 0, 1)
+    return reverb(out, 3.2, 0.42)
 
 
 def make_sfx(total, events, seed=11):
@@ -219,6 +224,109 @@ def make_sfx(total, events, seed=11):
             out[s:s + m] += 0.06 * np.sign(rng.standard_normal(m)) * (np.sin(2 * np.pi * 7 * tt) > 0)
     return reverb(out, 1.4, 0.25)
 
+
+
+# =================================================================== NARRATION ET MUSIQUE EXTERNES (ElevenLabs)
+def download(url, path):
+    import urllib.request
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=120) as r: open(path, "wb").write(r.read())
+            return path
+        except Exception as e:
+            print("Téléchargement erreur, nouvel essai :", e); time.sleep(5 * (attempt + 1))
+    raise RuntimeError("téléchargement impossible : " + url[:80])
+
+
+def _norm(w):
+    import unicodedata
+    w = unicodedata.normalize("NFD", w.lower())
+    return re.sub(r"[^a-z0-9]", "", "".join(c for c in w if unicodedata.category(c) != "Mn"))
+
+
+def align_scenes(scenes, words):
+    """Renvoie, pour chaque scène, l'indice du premier mot de la transcription qui lui correspond."""
+    import difflib
+    toks, owner = [], []
+    for i, sc in enumerate(scenes):
+        for w in sc.get("say", sc.get("text", "")).split():
+            if _norm(w): toks.append(_norm(w)); owner.append(i)
+    wt = [_norm(w[0]) for w in words]
+    sm = difflib.SequenceMatcher(a=toks, b=wt, autojunk=False)
+    amap = {}
+    for a, b, n in sm.get_matching_blocks():
+        for k in range(n): amap[a + k] = b + k
+    firsts = []
+    for i in range(len(scenes)):
+        idx = [k for k, o in enumerate(owner) if o == i]
+        hit = next((amap[k] for k in idx if k in amap), None)
+        firsts.append(hit)
+    # interpolation pour les scènes sans correspondance
+    for i in range(len(firsts)):
+        if firsts[i] is None:
+            prev = next((firsts[j] for j in range(i - 1, -1, -1) if firsts[j] is not None), 0)
+            firsts[i] = min(prev + 1, len(words) - 1)
+    for i in range(1, len(firsts)): firsts[i] = max(firsts[i], firsts[i - 1] + 1)
+    return firsts
+
+
+
+def fluidify(src_wav, words, out_wav, tmp):
+    """Raccourcit les silences trop longs et accélère le mot « SCP ». Renvoie les nouveaux temps des mots."""
+    a = read_wav(src_wav); n = len(a)
+    pieces = []          # (début, fin, vitesse) en secondes dans l'audio d'origine
+    cur = 0.0
+    for i, (txt, s, e) in enumerate(words):
+        nxt = words[i + 1][1] if i + 1 < len(words) else n / SR
+        fast = re.match(r"^s\.?c\.?p\.?$", _norm(txt) and txt.lower().strip(",.") or "")
+        if fast:
+            if s > cur: pieces.append((cur, s, 1.0))
+            pieces.append((s, e, 1.45)); cur = e
+        gap = nxt - e
+        maxgap = 0.42 if re.search(r"[.…:?!]$", txt) else 0.2
+        if gap > maxgap:
+            keep1 = e + maxgap * 0.5; keep2 = nxt - maxgap * 0.5
+            pieces.append((cur, keep1, 1.0)); cur = keep2
+    pieces.append((cur, n / SR, 1.0))
+    out, tmap, t_out = [], [], 0.0
+    for k, (s, e, rate) in enumerate(pieces):
+        if e <= s: continue
+        seg = a[int(s * SR):int(e * SR)]
+        if rate != 1.0:
+            pin, pout = os.path.join(tmp, f"seg{k}.wav"), os.path.join(tmp, f"seg{k}f.wav")
+            write_wav(pin, seg)
+            run(["ffmpeg", "-y", "-loglevel", "error", "-i", pin, "-af", f"atempo={rate}", pout])
+            seg = read_wav(pout)
+        f = min(int(0.006 * SR), len(seg) // 2)          # micro-fondus pour éviter les clics
+        if f > 0:
+            seg = seg.copy(); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+        tmap.append((s, e, t_out, t_out + len(seg) / SR)); out.append(seg); t_out += len(seg) / SR
+    write_wav(out_wav, np.concatenate(out))
+    def remap(x):
+        for s, e, o0, o1 in tmap:
+            if s <= x <= e: return o0 + (x - s) / max(e - s, 1e-6) * (o1 - o0)
+        best = min(tmap, key=lambda m: min(abs(x - m[0]), abs(x - m[1])))
+        return best[2] if x < best[0] else best[3]
+    return [(w, remap(s), remap(e)) for w, s, e in words]
+
+def music_bed(path, total, hits):
+    m = read_wav(path); n = int(total * SR)
+    if len(m) < n: m = np.tile(m, int(np.ceil(n / len(m))) + 1)
+    m = m[:n]; t = np.arange(n) / SR
+    g = np.full(n, 0.8)
+    for h in hits:     # légère montée aux moments forts, sans à-coups
+        g += 0.35 * np.exp(-((t - h - 0.6) / 1.4) ** 2)
+    g *= np.clip(t / 1.5, 0, 1) * np.clip((total - t) / 2.5, 0, 1)
+    rng = np.random.default_rng(5); out = m * g
+    for h in hits:     # impact grave discret synchronisé
+        s = int(h * SR); k = int(1.8 * SR)
+        if s + k < n:
+            tt = np.arange(k) / SR
+            out[s:s + k] += 0.22 * np.sin(2 * np.pi * (46 - 12 * tt) * tt) * np.exp(-tt * 2.6)
+            s0 = max(0, s - int(1.2 * SR)); rr = s - s0
+            if rr > 0: out[s0:s] += 0.03 * bandpass(rng.standard_normal(rr), 300, 4000) * (np.arange(rr) / rr) ** 2
+    return out
 
 # =================================================================== SOUS-TITRES
 def chunks_for(text, dur, words, start):
@@ -453,7 +561,38 @@ def build(ep_path, outdir):
     tmp = os.path.join(outdir, "tmp"); os.makedirs(tmp, exist_ok=True)
     creature = E.Creature(ep.get("creature", {}))
     timeline, subs, t, voice_parts = [], [], 0.6, []
-    for i, sc in enumerate(ep["scenes"]):
+    if ep.get("narration_url"):
+        speed = ep.get("speed", 1.15)
+        raw = download(ep["narration_url"], os.path.join(tmp, "narration.mp3"))
+        nar0 = os.path.join(tmp, "narration0.wav"); nar1 = os.path.join(tmp, "narration1.wav")
+        nar = os.path.join(tmp, "narration.wav")
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-ar", str(SR), "-ac", "1", nar0])
+        wl = ep.get("words")
+        if not wl and ep.get("words_url"):
+            wl = json.load(open(download(ep["words_url"], os.path.join(tmp, "words.json")), encoding="utf-8"))
+            if isinstance(wl, dict): wl = wl.get("words", wl.get("transcripts", [{}])[0].get("words", []))
+            wl = [[w["text"], w["start"], w["end"]] for w in wl
+                  if w.get("type", "word") == "word" and not w["text"].startswith("[") and _norm(w["text"])]
+        words0 = fluidify(nar0, [(w[0], w[1], w[2]) for w in wl], nar1, tmp)
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", nar1, "-af",
+             f"atempo={speed},highpass=f=60,acompressor=threshold=-22dB:ratio=2:attack=8:release=120",
+             "-ar", str(SR), "-ac", "1", nar])
+        words = [(w[0], w[1] / speed, w[2] / speed) for w in words0]
+        firsts = align_scenes(ep["scenes"], words)
+        t0 = 0.6; vend = duration_of(nar)
+        starts = [0.0] + [t0 + words[f][1] - 0.12 for f in firsts[1:]]
+        ends = starts[1:] + [t0 + vend + 1.2]
+        for i, sc in enumerate(ep["scenes"]):
+            st, en = starts[i], ends[i]
+            timeline.append((st, en - st, sc))
+            w0 = firsts[i]; w1 = firsts[i + 1] if i + 1 < len(firsts) else len(words)
+            sw = [(a - words[w0][1], b - words[w0][1], x) for x, a, b in words[w0:w1]]
+            sp_end = words[w1 - 1][2] - words[w0][1]
+            subs += chunks_for(sc.get("text", ""), sp_end, sw, t0 + words[w0][1])
+        voice_parts.append((nar, t0))
+        t = ends[-1] - 0.8
+    else:
+      for i, sc in enumerate(ep["scenes"]):
         wav = os.path.join(tmp, f"v{i:02d}.wav")
         if sc.get("text"):
             d, words = speak(sc.get("say", sc["text"]), ep, wav, sc.get("whisper", False))
@@ -493,7 +632,12 @@ def build(ep_path, outdir):
                     t0 = st + a.get("delay", 0) * du; t1 = st + a.get("until", 1) * du
                     vol = 0.5 if a.get("who", "scp") == "scp" else 0.3
                     for k in np.arange(t0, t1, math.pi / speed): ev.append(("step", k, vol))
-    write_wav(os.path.join(tmp, "music.wav"), make_music(total, hits) * 0.9)
+    if ep.get("music_url"):
+        mraw = download(ep["music_url"], os.path.join(tmp, "music_src.mp3"))
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", mraw, "-ar", str(SR), "-ac", "1", os.path.join(tmp, "music_src.wav")])
+        write_wav(os.path.join(tmp, "music.wav"), music_bed(os.path.join(tmp, "music_src.wav"), total, hits))
+    else:
+        write_wav(os.path.join(tmp, "music.wav"), make_music(total, hits) * 0.9)
     write_wav(os.path.join(tmp, "sfx.wav"), make_sfx(total, ev))
     voice = np.zeros(int(total * SR) + SR)
     for wav, st in voice_parts:
@@ -503,7 +647,7 @@ def build(ep_path, outdir):
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(tmp, "voice.wav"), "-i", os.path.join(tmp, "music.wav"),
          "-i", os.path.join(tmp, "sfx.wav"), "-filter_complex",
          "[0:a]loudnorm=I=-15:TP=-1.5:LRA=11,asplit=2[v][vk];"
-         "[1:a]volume=0.55[m];[m][vk]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=400[md];"
+         "[1:a]volume=0.5[m];[m][vk]sidechaincompress=threshold=0.05:ratio=3:attack=60:release=700:knee=6[md];"
          "[2:a]volume=0.8[s];[v][md][s]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.95[a]",
          "-map", "[a]", "-ac", "2", "-ar", str(SR), "-c:a", "aac", "-b:a", "192k", audio])
     # ---- vidéo
