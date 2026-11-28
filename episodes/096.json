@@ -1,20 +1,48 @@
 {
  "number": "SCP-096",
+ "rev": 3,
  "class": "Euclide",
  "nickname": "Le Timide",
  "author": "Dr Dan",
  "source": "https://scpwiki.com/scp-096",
  "voice": "fr-FR-HenriNeural",
- "rate": "-6%",
- "pitch": "-4Hz",
+ "rate": "-4%",
+ "pitch": "+0Hz",
  "caption": "SCP-096 : ne regarde JAMAIS son visage 😶 Tu aurais survécu ? #scp #scpfoundation #scp096 #horreur #pixelart · SCP-096 par Dr Dan, scpwiki.com, CC BY-SA 3.0",
+ "creature": {
+  "height_m": 2.38,
+  "scale": 1.25,
+  "build": "thin",
+  "color": "#e4e1d6",
+  "posture": "hunched",
+  "head": "oval",
+  "head_size": 1.1,
+  "eyes": {
+   "count": 2,
+   "color": "#f6f6f0"
+  },
+  "mouth": "jaw",
+  "arms_m": 1.5,
+  "ribs": true
+ },
  "scenes": [
   {
    "text": "Si tu vois son visage, même sur une photo… tu es déjà mort.",
-   "image": "a dark steel containment cell at night, a gaunt skeletal pale white monster with no hair, sexless grey-white body like a starved ghoul, extremely long thin arms sitting curled up in the corner hiding its face behind its arms, seen from far away",
+   "place": "cell",
+   "variant": "steel",
    "tint": "night",
-   "camera": "up",
-   "hit": true
+   "hit": true,
+   "actors": [
+    {
+     "who": "scp",
+     "x": 96,
+     "action": "cry",
+     "facing": -1
+    }
+   ],
+   "blinks": [
+    0.8
+   ]
   },
   {
    "type": "title",
@@ -26,78 +54,177 @@
   },
   {
    "text": "C'est un humanoïde de deux mètres trente-huit, presque sans muscles, à la peau entièrement blanche.",
-   "image": "full body side view of a gaunt skeletal pale white monster with no hair, sexless grey-white body like a starved ghoul, extremely long thin arms, standing hunched in a green metal containment corridor, tiny blank white eyes",
+   "place": "corridor",
    "tint": "cctv",
-   "camera": "still",
    "big": "2,38 M",
    "ruler": true,
-   "seed": 4242
+   "actors": [
+    {
+     "who": "scp",
+     "x": 58,
+     "to": 70,
+     "action": "walk",
+     "end": "idle"
+    },
+    {
+     "who": "guard",
+     "x": 22,
+     "action": "idle",
+     "facing": 1
+    }
+   ]
   },
   {
+   "type": "closeup",
    "text": "Ses bras mesurent un mètre cinquante. Et sa mâchoire peut s'ouvrir quatre fois plus grand que celle d'un humain.",
-   "image": "close up of a horrifying pale monster head with a huge gaping jaw stretched open far too wide, rows of teeth, tiny blank white eyes, dark background",
+   "action": "scream",
    "tint": "red",
-   "camera": "down",
    "label": "Machoire x4",
-   "seed": 4243
+   "size": 44
   },
   {
    "text": "La plupart du temps, il reste assis face au mur, et gémit doucement. Totalement inoffensif.",
-   "image": "a gaunt skeletal pale white monster with no hair, sexless grey-white body like a starved ghoul, extremely long thin arms sitting on the floor facing a grey steel wall, seen from behind, inside an empty square metal cell, security camera view from above",
+   "place": "cell",
+   "variant": "steel",
    "tint": "cctv",
-   "camera": "left",
-   "seed": 4244
+   "actors": [
+    {
+     "who": "scp",
+     "x": 104,
+     "action": "sit",
+     "facing": 1
+    }
+   ]
   },
   {
    "text": "Mais si quelqu'un voit son visage… en vrai, en vidéo, ou même sur une photo… il se met à hurler et à pleurer.",
-   "image": "a gaunt skeletal pale white monster with no hair, sexless grey-white body like a starved ghoul, extremely long thin arms screaming and covering its face with its long bony hands, red emergency lights in a dark corridor",
-   "tint": "red",
-   "camera": "shake",
+   "place": "corridor",
+   "alarm": true,
    "hit": true,
-   "seed": 4245
+   "sfx": [
+    "scream"
+   ],
+   "actors": [
+    {
+     "who": "scp",
+     "x": 80,
+     "action": "cover",
+     "facing": -1
+    },
+    {
+     "who": "dclass",
+     "x": 26,
+     "action": "panic",
+     "facing": 1
+    }
+   ]
   },
   {
    "text": "Une à deux minutes plus tard, il fonce vers cette personne. À plus de trente-cinq kilomètres heure. Où qu'elle soit.",
-   "image": "a gaunt skeletal pale white monster with no hair, sexless grey-white body like a starved ghoul, extremely long thin arms sprinting on all fours down a long dark corridor toward the viewer, motion blur lines",
-   "camera": "shake",
-   "big": "35 KM/H",
+   "place": "corridor",
+   "world": 300,
+   "alarm": true,
    "hit": true,
-   "seed": 4246
+   "big": "35 KM/H",
+   "sfx": [
+    "steps"
+   ],
+   "camera": {
+    "follow": 0
+   },
+   "actors": [
+    {
+     "who": "scp",
+     "x": 10,
+     "to": 270,
+     "action": "run"
+    },
+    {
+     "who": "dclass",
+     "x": 120,
+     "to": 296,
+     "action": "flee",
+     "until": 0.9
+    }
+   ]
   },
   {
    "text": "Rien n'a jamais réussi à l'arrêter. Et de la victime… il ne reste aucune trace.",
-   "image": "an empty dark hallway at night with a dropped flashlight lying on the floor, its beam lighting the wall, eerie silence",
+   "place": "corridor",
    "tint": "night",
-   "camera": "right",
-   "seed": 4247
+   "lights": "off",
+   "props": [
+    {
+     "kind": "flashlight",
+     "x": 50
+    }
+   ]
   },
   {
    "text": "Il est enfermé dans une cellule d'acier hermétique de cinq mètres de côté, inspectée chaque semaine.",
-   "image": "a massive sealed steel cube containment cell inside a large underground facility hall, warning stripes, technicians inspecting the walls with flashlights",
+   "place": "cube",
    "tint": "cctv",
-   "camera": "up",
    "label": "Cellule 5x5x5 m",
-   "seed": 4248
+   "actors": [
+    {
+     "who": "scientist",
+     "x": 10,
+     "to": 34,
+     "action": "walk",
+     "end": "flashlight"
+    },
+    {
+     "who": "guard",
+     "x": 128,
+     "to": 104,
+     "action": "walk",
+     "end": "idle"
+    }
+   ],
+   "zoom": 1
   },
   {
    "text": "Aucune caméra n'est autorisée à l'intérieur. Seuls des capteurs de pression et des lasers confirment qu'il est toujours là.",
-   "image": "a dark room crossed by thin red laser beams and pressure sensor panels on a metal floor, high tech security, no people",
-   "camera": "down",
-   "seed": 4249
+   "place": "lasers",
+   "lasers": true,
+   "lights": "steady",
+   "ambient": 0.45,
+   "zoom": 1
   },
   {
    "text": "Rassure-toi : un dessin ne déclenche rien. Seuls les vrais visages comptent. Enfin… normalement.",
-   "image": "a very tall thin pale monster silhouette standing at the end of a dark corridor, face hidden in black shadow",
+   "place": "corridor",
    "tint": "night",
-   "camera": "still",
-   "hit": true,
-   "seed": 4250
+   "lights": "off",
+   "ambient": 0.3,
+   "blackouts": [
+    0.55,
+    0.8
+   ],
+   "actors": [
+    {
+     "who": "scp",
+     "positions": [
+      14,
+      58,
+      84
+     ],
+     "actions": [
+      "idle",
+      "idle",
+      "lunge"
+     ],
+     "facing": 1
+    }
+   ],
+   "sfx": [
+    "glitch"
+   ]
   },
   {
    "type": "outro",
    "text": "Abonne-toi pour un nouveau SCP chaque soir à 19h30.",
    "say": "Abonne-toi pour un nouveau S.C.P. chaque soir, à dix-neuf heures trente."
   }
- ],
- "rev": 2
+ ]
 }
