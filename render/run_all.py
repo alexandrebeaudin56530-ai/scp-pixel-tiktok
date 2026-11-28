@@ -15,7 +15,7 @@ if only:
 
 for f in files:
     ep = json.load(open(f, encoding="utf-8"))
-    tag = "ep-" + os.path.splitext(os.path.basename(f))[0]
+    tag = "ep-" + os.path.splitext(os.path.basename(f))[0] + (f"-r{ep['rev']}" if ep.get("rev") else "")
     exists = subprocess.run(["gh", "release", "view", tag], capture_output=True).returncode == 0
     if exists and not os.environ.get("FORCE"):
         print("déjà rendu :", tag); continue
