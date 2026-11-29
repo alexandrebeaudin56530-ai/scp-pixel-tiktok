@@ -1,0 +1,237 @@
+{
+ "number": "SCP-049",
+ "class": "Euclide",
+ "nickname": "Le Médecin de la Peste",
+ "author": "Gabriel Jade et djkaktus",
+ "source": "https://scp-wiki.wikidot.com/scp-049",
+ "tts": "gemini_full",
+ "voice": "Charon",
+ "caption": "SCP-049 : il veut te « soigner » 🩺 Tu le laisserais te toucher ? #scp #scpfoundation #scp049 #horreur #pixelart · SCP-049 par Gabriel Jade et djkaktus, scpwiki.com, CC BY-SA 3.0",
+ "creature": {
+  "height_m": 1.9,
+  "scale": 1.2,
+  "build": "normal",
+  "color": "#2b2724",
+  "posture": "upright",
+  "head": "snout",
+  "head_size": 1.1,
+  "eyes": {
+   "count": 2,
+   "color": "#c9b77a"
+  },
+  "mouth": "none"
+ },
+ "scenes": [
+  {
+   "text": "Il est sûr que tu es malade, et que lui seul peut te guérir.",
+   "place": "spot",
+   "header": "NE TE LAISSE PAS TOUCHER",
+   "ambient": 0.5,
+   "lights": "steady",
+   "actors": [
+    {
+     "who": "scp",
+     "x": 67,
+     "action": "idle",
+     "facing": 1
+    }
+   ],
+   "hit": true
+  },
+  {
+   "type": "radar",
+   "number": "SCP-049",
+   "text": "Et son remède, crois-moi, tu n'en veux pas.",
+   "caption": "PESTILENCE DÉTECTÉE"
+  },
+  {
+   "type": "title",
+   "number": "SCP-049",
+   "class": "Euclide",
+   "nickname": "Le Médecin de la Peste",
+   "text": "Voici SCP-049, un humanoïde de classe Euclide que l'on surnomme le Médecin de la Peste.",
+   "say": "Voici S.C.P. zéro quatre neuf, un humanoïde de classe Euclide que l'on surnomme le Médecin de la Peste.",
+   "header": "FONDATION SCP — DOSSIER"
+  },
+  {
+   "text": "Il mesure environ un mètre quatre-vingt-dix, sa robe est en fait une peau épaisse, et son masque pousse de ses os.",
+   "place": "corridor",
+   "tint": "cctv",
+   "big": "1,90 M",
+   "ruler": true,
+   "actors": [
+    {
+     "who": "scp",
+     "x": 58,
+     "to": 70,
+     "action": "walk",
+     "end": "idle"
+    },
+    {
+     "who": "guard",
+     "x": 22,
+     "action": "idle",
+     "facing": 1
+    }
+   ]
+  },
+  {
+   "type": "closeup",
+   "text": "Il garde toujours sa sacoche noire, d'où il sort des objets plus grands qu'elle.",
+   "action": "idle",
+   "tint": "red",
+   "label": "Sacoche sans fond",
+   "size": 44
+  },
+  {
+   "text": "D'habitude, il est calme et poli, et dit venir de la France du quinzième siècle.",
+   "place": "cell",
+   "variant": "steel",
+   "tint": "cctv",
+   "actors": [
+    {
+     "who": "scp",
+     "x": 100,
+     "action": "idle",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "text": "Mais s'il croit que tu as ce qu'il appelle la Pestilence, il devient hostile.",
+   "place": "corridor",
+   "alarm": true,
+   "hit": true,
+   "sfx": [
+    "alarm"
+   ],
+   "actors": [
+    {
+     "who": "scp",
+     "x": 84,
+     "action": "reach",
+     "facing": -1
+    },
+    {
+     "who": "dclass",
+     "x": 30,
+     "action": "panic",
+     "facing": 1
+    }
+   ]
+  },
+  {
+   "text": "Il lui suffit alors de toucher ta peau pour que tout ton corps s'arrête net.",
+   "place": "corridor",
+   "world": 300,
+   "alarm": true,
+   "hit": true,
+   "sfx": [
+    "steps"
+   ],
+   "camera": {
+    "follow": 0
+   },
+   "actors": [
+    {
+     "who": "scp",
+     "x": 10,
+     "to": 250,
+     "action": "walk"
+    },
+    {
+     "who": "dclass",
+     "x": 110,
+     "to": 290,
+     "action": "flee",
+     "until": 0.9
+    }
+   ]
+  },
+  {
+   "text": "Puis il opère le corps, certain de l'avoir soigné, et souvent la victime se relève, sans souvenirs.",
+   "place": "lab",
+   "tint": "night",
+   "lights": "off",
+   "props": [
+    {
+     "kind": "flashlight",
+     "x": 50
+    }
+   ]
+  },
+  {
+   "text": "Il vit donc dans une cellule du Site dix-neuf, et on l'endort avant chaque transfert, sous la garde de deux hommes armés.",
+   "place": "cube",
+   "tint": "cctv",
+   "label": "Site-19",
+   "actors": [
+    {
+     "who": "guard",
+     "x": 10,
+     "to": 34,
+     "action": "walk",
+     "end": "idle"
+    },
+    {
+     "who": "guard",
+     "x": 128,
+     "to": 104,
+     "action": "walk",
+     "end": "idle"
+    }
+   ],
+   "zoom": 1
+  },
+  {
+   "text": "Personne ne doit plus l'approcher, et seule la lavande semble le calmer.",
+   "place": "cell",
+   "lights": "steady",
+   "ambient": 0.45,
+   "label": "Lavande",
+   "actors": [
+    {
+     "who": "scp",
+     "x": 90,
+     "action": "sit",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "text": "Un jour, il a tué le docteur qui l'interrogeait, et trois heures plus tard, le corps s'était déjà relevé.",
+   "place": "corridor",
+   "tint": "night",
+   "lights": "off",
+   "ambient": 0.3,
+   "blackouts": [
+    0.55,
+    0.8
+   ],
+   "actors": [
+    {
+     "who": "scp",
+     "positions": [
+      14,
+      58,
+      84
+     ],
+     "actions": [
+      "idle",
+      "idle",
+      "reach"
+     ],
+     "facing": 1
+    }
+   ],
+   "sfx": [
+    "glitch"
+   ]
+  },
+  {
+   "type": "outro",
+   "text": "Abonne-toi pour découvrir un nouveau SCP chaque soir à 20h.",
+   "say": "Abonne-toi pour découvrir un nouveau S.C.P. chaque soir à vingt heures."
+  }
+ ]
+}
