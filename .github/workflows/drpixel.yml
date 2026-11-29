@@ -1,0 +1,42 @@
+name: Rendu Dr Pixel
+
+on:
+  push:
+    paths:
+      - "drpixel/**"
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Numéro de l'épisode (ex : 003). Vide = tous ceux qui manquent."
+        required: false
+      force:
+        description: "Refaire même si la vidéo existe déjà (1 = oui)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drpixel
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Outils
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow numpy faster-whisper
+      - name: Rendu et publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EPISODE: ${{ github.event.inputs.episode }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: python drpixel/run_all.py
