@@ -111,7 +111,7 @@ PLANS = [
 META = {
     "title": "Dans ce monde #1 : Transparent",
     "file": "DansCeMonde-001-Transparent.mp4",
-    "rev": 1,
+    "rev": 2,
     "voice": "Orus",
     "musique": "triste",
     "tiktok_title": "Dans ce monde, on devient transparent 👻",

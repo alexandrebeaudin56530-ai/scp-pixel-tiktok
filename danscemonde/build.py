@@ -69,7 +69,14 @@ def narrate(ep, tmp):
         from gemini_tts import synth
         gw = os.path.join(tmp, "gemini.wav"); nar = os.path.join(tmp, "nar.wav"); n16 = os.path.join(tmp, "nar16.wav")
         synth(" ".join(texts), ep.META.get("voice", "Orus"), gw, style=ep.META.get("style", STYLE))
-        run(["ffmpeg", "-y", "-loglevel", "error", "-i", gw, "-af", VOICE_FX, "-ar", str(SR), "-ac", "1", nar])
+        with wave.open(gw) as w_:
+            raw_dur = w_.getnframes() / w_.getframerate()
+        fx = VOICE_FX
+        if raw_dur > 57.0:   # la voix Gemini varie d'un jour à l'autre : on resserre un peu si elle dépasse
+            tempo = min(1.18, raw_dur / 55.5)
+            fx = f"atempo={tempo:.3f}," + fx
+            print(f"voix {raw_dur:.1f} s -> accélérée x{tempo:.2f}")
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", gw, "-af", fx, "-ar", str(SR), "-ac", "1", nar])
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", nar, "-ar", "16000", "-ac", "1", n16])
         from faster_whisper import WhisperModel
         wm = WhisperModel("small", device="cpu", compute_type="int8")
