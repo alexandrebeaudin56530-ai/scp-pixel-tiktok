@@ -1,0 +1,42 @@
+name: Rendu Dans ce monde
+
+on:
+  push:
+    paths:
+      - "danscemonde/**"
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Numéro de l'épisode (ex : 001). Vide = tous ceux qui manquent."
+        required: false
+      force:
+        description: "Refaire même si la vidéo existe déjà (1 = oui)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: danscemonde
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Outils
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow numpy faster-whisper
+      - name: Rendu et publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EPISODE: ${{ github.event.inputs.episode }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: python danscemonde/run_all.py
