@@ -22,7 +22,7 @@ cale les plans et les sous-titres mot à mot sur la voix, ajoute musique et brui
 - `DECORS` : `Interieur(...)`, `Rue(...)`, `Exterieur(...)`, `Projecteur(...)` (voir `decors.py`), avec couleurs,
   heure (`jour`, `soir`, `nuit`) et objets. **Décors nouveaux à chaque épisode** : change les couleurs, l'heure, les
   objets, et crée si besoin une nouvelle classe de décor dans l'épisode (héritée de `Decor`, avec `build()`).
-- `PLANS` : 18 à 24 `Plan(...)`. **Un plan = une phrase lue de 5 à 10 mots = 2 à 3 secondes.**
+- `PLANS` : 20 à 26 `Plan(...)`. **Un plan = une phrase lue de 5 à 10 mots = 2 à 3 secondes.**
   `Plan(texte, decor, cam, acteurs=[A(...)], cible, fx, texte_ecran, texte_pos, compteur, trans, sfx, dessin, cam2)`.
   Mets les mots forts entre `*astérisques*` (sous-titre jaune). Pas de `…` ni `—` dans le texte.
   - cam : `large`, `moyen`, `gros`, `tres_gros`, `reaction` (zoom brusque sur un visage), `travelling`, `zoom`
@@ -47,7 +47,7 @@ cale les plans et les sous-titres mot à mot sur la voix, ajoute musique et brui
 ## 2. Règles d'écriture
 
 - Le **premier plan commence par « Dans ce monde, »** et pose la règle en moins de 3 secondes (2 plans maximum).
-- Narration totale 650 à 900 caractères (45 à 60 s), rapide, au présent, phrases courtes, tension croissante.
+- Narration totale 950 à 1 200 caractères (la voix Orus lit environ 21 caractères par seconde, soit 45 à 58 s), rapide, au présent, phrases courtes, tension croissante.
 - Retournement final vraiment inattendu, puis dernier plan = question directe au spectateur (avec `texte_ecran`).
 - Personnages cohérents d'un plan à l'autre (mêmes noms de CAST), décors et éclairage cohérents dans une scène.
 - Pas de gore, pas de personnes réelles ni de personnages existants, pas de marques.

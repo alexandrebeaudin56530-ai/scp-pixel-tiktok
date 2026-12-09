@@ -61,7 +61,7 @@ def narrate(ep, tmp):
     if os.environ.get("DRY_RUN") or not os.environ.get("GEMINI_API_KEY"):
         segs, t = [], 0.0
         for tx in texts:
-            d = max(1.2, len(tx) / 16.5)
+            d = max(1.0, len(tx) / 21.0)
             segs.append((t, t + d)); t += d + 0.08
         voice = np.zeros(int(t * SR), np.float32)
         wordtimes = None
@@ -73,8 +73,7 @@ def narrate(ep, tmp):
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", nar, "-ar", "16000", "-ac", "1", n16])
         from faster_whisper import WhisperModel
         wm = WhisperModel("small", device="cpu", compute_type="int8")
-        s16, _ = wm.transcribe(read_wav(n16), language="fr", word_timestamps=True, vad_filter=False,
-                               initial_prompt=" ".join(texts)[:600])
+        s16, _ = wm.transcribe(read_wav(n16), language="fr", word_timestamps=True, vad_filter=False)
         words = [(float(w.start), float(w.end), norm(w.word)) for s in s16 for w in s.words if norm(w.word)]
         voice = read_wav(nar)
         vend = len(voice) / SR
@@ -109,6 +108,13 @@ def narrate(ep, tmp):
         idx.append(len(words))
         segs = [(bounds[i], bounds[i + 1]) for i in range(len(texts))]
         wordtimes = [words[idx[i]:idx[i + 1]] for i in range(len(texts))]
+        durs = [b - a for a, b in segs]
+        if min(durs) < 0.4 or max(durs) > 7.0 or len(words) < 0.6 * sum(len(w) for w in shown):
+            # alignement douteux : découpage proportionnel à la longueur du texte
+            print("alignement douteux, découpage proportionnel :", [round(d, 2) for d in durs])
+            c = np.cumsum([0] + lens) / total_txt * vend
+            segs = [(float(c[i]), float(c[i + 1])) for i in range(len(texts))]
+            wordtimes = None
         print("minutage des plans :", [round(b, 2) for b in bounds])
     # mots affichés : ceux du texte écrit, posés sur les instants des mots reconnus
     out = []
