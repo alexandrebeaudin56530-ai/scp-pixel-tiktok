@@ -75,7 +75,7 @@ def narrate(ep, tmp):
         wm = WhisperModel("small", device="cpu", compute_type="int8")
         s16, _ = wm.transcribe(read_wav(n16), language="fr", word_timestamps=True, vad_filter=False,
                                initial_prompt=" ".join(texts)[:600])
-        words = [(w.start, w.end, norm(w.word)) for s in s16 for w in s.words if norm(w.word)]
+        words = [(float(w.start), float(w.end), norm(w.word)) for s in s16 for w in s.words if norm(w.word)]
         voice = read_wav(nar)
         vend = len(voice) / SR
         lens = [len(norm(t)) for t in texts]
@@ -85,19 +85,26 @@ def narrate(ep, tmp):
         bounds = [0.0]
         acc = 0
         idx = [0]
+        prev = 0
         for i in range(len(texts) - 1):
             acc += lens[i]
             f = acc / total_txt
             k = int(np.searchsorted(cum, f))
+            lo = prev + 1                                  # au moins un mot par plan
+            hi = len(words) - (len(texts) - 1 - i)         # laisser un mot à chaque plan suivant
             best, bestscore = None, -1e9
-            for j in range(max(1, k - 3), min(len(words), k + 4)):
+            for j in range(max(lo, k - 3), min(hi, k + 4) + 1):
+                if j < 1 or j >= len(words):
+                    continue
                 gap = words[j][0] - words[j - 1][1]
                 score = gap * 4 - abs(cum[j] - f) * 20
                 if score > bestscore:
                     best, bestscore = j, score
-            j = best or min(max(1, k), len(words) - 1)
+            j = best if best is not None else min(max(lo, k), hi)
+            j = max(1, min(j, len(words) - 1))
+            prev = j
             idx.append(j)
-            bounds.append((words[j - 1][1] + words[j][0]) / 2)
+            bounds.append(float((words[j - 1][1] + words[j][0]) / 2))
         bounds.append(vend)
         idx.append(len(words))
         segs = [(bounds[i], bounds[i + 1]) for i in range(len(texts))]

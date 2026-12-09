@@ -314,7 +314,7 @@ def render_frame(ep, plan, idx, t, dur, chunks, total_t, decor_cache):
         per = ep.CAST[ac.nom]
         wx, wy, h = actor_state(ac, k)
         sx, sy = ctx.w2s(wx, wy)
-        hh = h * z
+        hh = float(h * z)
         if sx < -hh or sx > W + hh or sy - hh * 1.2 > H or sy < -hh * 0.2:
             continue
         p1, p2 = _split(ac.pose)
@@ -342,7 +342,7 @@ def render_frame(ep, plan, idx, t, dur, chunks, total_t, decor_cache):
             glow = _b(hh * 0.42, hh * 0.62, ac.aura, gloss=0.0, light=(0, 0))
             ga = np.array(glow)
             ga[:, :, 3] = (ga[:, :, 3] * (0.35 + 0.1 * math.sin(t * 4))).astype(np.uint8)
-            gl = Image.fromarray(ga).filter(ImageFilter.GaussianBlur(max(2, hh * 0.04)))
+            gl = Image.fromarray(ga).filter(ImageFilter.GaussianBlur(float(max(2, hh * 0.04))))
             paste_c(im, gl, sx, sy - hh * 0.5)
         head = per.draw(im, sx, sy, hh, pose=pose, face=face, t=t, look=ac.look, gaze=ac.regard, talk=ac.parle,
                         light=decor.light, tremble=ac.tremble, blink_seed=hash(ac.nom) % 7, alpha=alpha)
